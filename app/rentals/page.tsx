@@ -116,7 +116,7 @@ export default function Rentals() {
         </Sec>
 
         <p className="next">
-          <a href="/rtdp/">Next: Real-time agentic data platform</a>
+          <a href="/heb/">Next: Hybrid product search</a>
         </p>
       </main>
       <Footer />

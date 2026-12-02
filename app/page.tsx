@@ -23,7 +23,7 @@ export default function Home() {
           <h2>
             <a href="/rtdp/">Real-time agentic data platform</a>
           </h2>
-          <p className="src">Synthetic data. The one real run, an OpenSky ingest, is kept as counts only.</p>
+          <p className="src">Synthetic data in every committed result. The one recorded real run, an OpenSky ingest, is kept as counts only.</p>
           <p className="what">
             Flight data lands in an Apache Iceberg table behind a data-quality gate, a read-only FastAPI and DuckDB API
             serves it, and an LLM agent answers questions by calling that API. The agent has no tool that can write.
@@ -34,7 +34,7 @@ export default function Home() {
               Case study
             </a>
             <a href={links.rtdp.code}>Code</a>
-            <a href={links.rtdp.demo} target="_blank" rel="noopener noreferrer">Live demo (read API only)<span className="sr-only"> (opens in a new tab)</span></a>
+            <a href={links.rtdp.demo} target="_blank" rel="noopener noreferrer">Live demo<span className="sr-only"> (opens in a new tab)</span></a>
           </div>
         </article>
 
@@ -75,6 +75,25 @@ export default function Home() {
               Case study
             </a>
             <a href={links.rentals.code}>Code</a>
+          </div>
+        </article>
+
+        <article className="tile">
+          <h2>
+            <a href="/heb/">Hybrid product search</a>
+          </h2>
+          <p className="src">Synthetic queries and grades from the TAMU-25 H-E-B Datathon.</p>
+          <p className="what">
+            Grocery product search that blends BM25 keyword scores with all-MiniLM-L6-v2 embedding similarity. A
+            FastAPI service and a React page run in one container on Cloud Run.
+          </p>
+          <p className="lim">On graded products alone, the gain over BM25 can&apos;t be told apart from zero.</p>
+          <div className="links">
+            <a className="primary" href="/heb/">
+              Case study
+            </a>
+            <a href={links.heb.code}>Code</a>
+            <a href={links.heb.demo} target="_blank" rel="noopener noreferrer">Live demo<span className="sr-only"> (opens in a new tab)</span></a>
           </div>
         </article>
       </section>
