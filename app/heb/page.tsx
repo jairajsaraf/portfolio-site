@@ -5,8 +5,8 @@ import { CaseLinks, Sec } from '@/components/Sec';
 import { CaseSheet } from '@/components/Sheet';
 import { links, src } from '@/lib/links';
 
-// No route-level opengraph-image: the root image is inherited, since this page sets no openGraph.images
-// (nextjs.org/docs/app/api-reference/functions/generate-metadata, "Good to know").
+// No route-level opengraph-image. Setting openGraph here overwrites the root's, image included
+// (nextjs.org/docs/app/api-reference/functions/generate-metadata, "Overwriting fields"), so the root image is named.
 const TITLE = 'Hybrid product search · Jairaj Saraf';
 const DESCRIPTION =
   'Grocery product search that blends BM25 keyword scores with sentence-embedding similarity, scored once against BM25 on 58 locked queries.';
@@ -14,7 +14,19 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION, type: 'website' },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    type: 'website',
+    images: [
+      {
+        url: '/opengraph-image.png',
+        width: 1600,
+        height: 840,
+        alt: "Results sheet from Jairaj Saraf's portfolio, plotting each eval result against the bar set before the run.",
+      },
+    ],
+  },
 };
 
 export default function Heb() {
