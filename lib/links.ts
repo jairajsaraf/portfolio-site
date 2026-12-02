@@ -1,13 +1,14 @@
 const RTDP = 'https://github.com/jairajsaraf/realtime-agentic-data-platform';
 const PROPTALK = 'https://github.com/jairajsaraf/PropTalk';
 const RENTALS = 'https://github.com/jairajsaraf/rentals-data-pipeline';
+const HEB = 'https://github.com/jairajsaraf/heb-product-search';
 
 export const links = {
   linkedin: 'https://www.linkedin.com/in/jairajsaraf',
   github: 'https://github.com/jairajsaraf',
   rtdp: {
     code: RTDP,
-    demo: 'https://jairajsaraf-rtdp-demo.hf.space/',
+    demo: 'https://rtdp-aviation.vercel.app',
     quickStart: `${RTDP}#quick-start`,
     reproduce: `${RTDP}#reproducing-the-results`,
     limitations: `${RTDP}#limitations`,
@@ -28,6 +29,14 @@ export const links = {
     limitations: `${RENTALS}#limitations`,
     commits: `${RENTALS}/commits/master/`,
   },
+  heb: {
+    code: HEB,
+    demo: 'https://heb-search-246501698420.us-central1.run.app/',
+    setup: `${HEB}#setup`,
+    results: `${HEB}#results`,
+    limitations: `${HEB}#known-limits`,
+    commits: `${HEB}/commits/main/`,
+  },
 };
 
 /**
@@ -40,18 +49,25 @@ function at(repo: string, sha: string) {
     path: `${file}:${from}${to ? `–${to}` : ''}`,
   });
 }
-const rtdp = at(RTDP, '097f392f976547b0e05c3808855718e8ddecd4f2');
+const rtdp = at(RTDP, '6b74e9655b07c8bd34b39124019af88194367535');
 const pt = at(PROPTALK, '0e0a846984f3a6e83ca7b3078308f56a1c3abdb4');
 const rn = at(RENTALS, '0dfa663e545cb598002597db3d95565e8dc45b03');
+const heb = at(HEB, '8be5acc263322fad9001fc917707a8a4e2977617');
 
 export type Src = { href: string; path: string };
 
 export const src = {
   rtdp: {
-    run1: rtdp('README.md', 34),
-    run2: rtdp('README.md', 35),
-    run3: rtdp('README.md', 36),
-    bar: rtdp('README.md', 220),
+    run1: rtdp('README.md', 39),
+    run2: rtdp('README.md', 40),
+    run3: rtdp('README.md', 41),
+    bar: rtdp('README.md', 271),
+    run4: rtdp('results/agent_eval_run4.json', 911, 919),
+    run4Frozen: rtdp('README.md', 64),
+    run4Decoys: rtdp('results/agent_eval_run4.json', 920, 927),
+    run4Bars: rtdp('results/agent_eval_run4.json', 975, 977),
+    run4Latency: rtdp('results/agent_eval_run4.json', 956, 959),
+    run4Tokens: rtdp('results/agent_eval_run4.json', 961, 965),
   },
   proptalk: {
     setup: pt('README.md', 61),
@@ -66,5 +82,15 @@ export const src = {
     dropped: rn('README.md', 105),
     dq: rn('README.md', 106),
     checksumTest: rn('tests/test_parity.py', 22),
+  },
+  heb: {
+    products: heb('frontend/src/evidence.json', 4),
+    locked: heb('reports/holdout_prereg.md', 7),
+    bm25: heb('reports/holdout_final.json', 85),
+    hybrid: heb('reports/holdout_final.json', 95),
+    gain: heb('reports/holdout_final.json', 107, 111),
+    judged: heb('reports/holdout_final.json', 118, 122),
+    unjudged: heb('reports/holdout_final.json', 87, 97),
+    weight: heb('tamu25/api/search.py', 14),
   },
 };

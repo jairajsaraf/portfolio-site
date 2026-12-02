@@ -16,9 +16,15 @@ type AxisProps = {
   first?: boolean;
   /** Anchor "95% CI" at the left end of the line, text running leftwards, when "result" sits too close. */
   ciEnd?: boolean;
+  /** The red line's label, when the row compares against something other than a preset bar. */
+  barLabel?: string;
+  /** Anchor "result" to start or end at the dot when centring it would collide or overflow. */
+  resultAnchor?: 'start' | 'end';
+  /** A second, hollow red result: the same run under the scorer as first frozen. */
+  alt?: number;
 };
 
-function Axis({ ci, dot, bar, first, ciEnd }: AxisProps) {
+function Axis({ ci, dot, bar, first, ciEnd, barLabel = 'bar set before the run', resultAnchor, alt }: AxisProps) {
   return (
     <svg className="axis" height="52" aria-hidden="true" focusable="false">
       <g className="grid" shapeRendering="crispEdges">
@@ -44,16 +50,22 @@ function Axis({ ci, dot, bar, first, ciEnd }: AxisProps) {
         y1="20"
         y2="20"
       />
+      {alt !== undefined && <circle data-dot className="dot frozen" cx={`${alt}%`} cy="20" r="6.5" />}
       <circle data-dot className="dot" cx={`${dot}%`} cy="20" r="6.5" />
       {first && (
         <g className="ann">
           <text x={`${bar}%`} y="-12" textAnchor="end" dx="-6">
-            bar set before the run
+            {barLabel}
           </text>
           <text x={`${ci[0]}%`} y="56" textAnchor={ciEnd ? 'end' : undefined}>
             95% CI
           </text>
-          <text x={`${dot}%`} y="56" textAnchor="middle">
+          {alt !== undefined && (
+            <text x={`${alt}%`} y="56" textAnchor="middle">
+              first scorer
+            </text>
+          )}
+          <text x={`${dot}%`} y="56" textAnchor={resultAnchor ?? 'middle'}>
             result
           </text>
         </g>
@@ -103,7 +115,7 @@ function Cases({ pass, of }: { pass: number; of: number }) {
   );
 }
 
-export type RowId ='rtdp' | 'sql' | 'attack' | 'rentals';
+export type RowId ='rtdp' | 'sql' | 'attack' | 'heb' | 'rentals';
 
 type RowProps = {
   id: RowId;
@@ -150,12 +162,31 @@ export function SheetRow({ id, first, link = true }: RowProps) {
     return (
       <div className={cls}>
         <Proj name="Real-time agentic data platform" small="Synthetic data" href={link ? '/rtdp/' : undefined} />
-        <Axis ci={[35, 88]} dot={66.7} bar={75} first={first} />
+        <Axis ci={[70, 100]} dot={100} alt={55.6} bar={75} first={first} resultAnchor="end" />
         {first && <TickRow className="first-ticks" />}
         <div className="say">
-          <Cases pass={6} of={9} />
-          <b>Agent eval:</b> <Num miss src={src.rtdp.run3}>6 of 9</Num> tasks passed (95% CI <Num src={src.rtdp.run3}>0.35–0.88</Num>), short of the{' '}
-          <Num src={src.rtdp.bar}>0.75</Num> bar I set before the first run.
+          <Cases pass={9} of={9} />
+          <b>Agent eval, run 4:</b> <Num src={src.rtdp.run4}>9 of 9</Num> tasks passed (95% CI <Num src={src.rtdp.run4}>0.70–1.00</Num>). That meets
+          the <Num src={src.rtdp.run4Bars}>0.75</Num> bar under addendum A3, written and pushed before the run, which counts the
+          summarize_flights tool as GET /flights; under the scorer as first frozen it is{' '}
+          <Num miss src={src.rtdp.run4Frozen}>5 of 9</Num>, below the bar (hollow red dot). The model, temperature, tools and scorer all changed since run 3{' '}
+          (<Num miss src={src.rtdp.run3}>6 of 9</Num>), so the two runs don&apos;t compare like for like.
+        </div>
+      </div>
+    );
+  }
+  if (id === 'heb') {
+    // The interval is the paired bootstrap CI on the gain over BM25 (holdout_final.json), drawn from the BM25 line:
+    // 0.6273 + 0.0404 = 0.6677 and 0.6273 + 0.1068 = 0.7341. No per-system interval is stored.
+    return (
+      <div className={cls}>
+        <Proj name="Hybrid product search" small="Synthetic queries and grades" href={link ? '/heb/' : undefined} />
+        <Axis ci={[66.8, 73.4]} dot={70} bar={62.7} first={first} ciEnd resultAnchor="start" barLabel="BM25 alone" />
+        {first && <TickRow className="first-ticks" />}
+        <div className="say">
+          <b>Search, <Num src={src.heb.locked}>58</Num> locked queries:</b> composite <Num src={src.heb.hybrid}>0.6998</Num> against{' '}
+          <Num src={src.heb.bm25}>0.6273</Num> for BM25 alone (the bar line). The gain is <Num src={src.heb.gain}>0.0725</Num> (95% CI{' '}
+          <Num src={src.heb.gain}>0.0404–0.1068</Num>), and its interval is drawn starting from the bar line.
         </div>
       </div>
     );
@@ -266,9 +297,12 @@ export function Sheet() {
   return (
     <section className="sheet" ref={ref} aria-label="Results sheet">
       <p className="sr-only">
-        Results against the bars set before each run. Real-time agentic data platform: 6 of 9 agent tasks, under the 0.75
-        bar. PropTalk SQL questions: 23 of 25, above the 0.8 bar. PropTalk attacks refused or blocked: 5 of 8 in SQL
-        mode and 0 of 8 in pandas mode, under the 0.875 bar. Rentals: local Spark and Databricks both give 469,420 rows.
+        Results against the bars set before each run. Real-time agentic data platform: run 4 passed 9 of 9 agent tasks,
+        which meets the 0.75 bar under addendum A3, written before the run; under the scorer as first frozen it is 5 of 9,
+        below the bar. Run 3, on a different model,
+        temperature, tool set and scorer, passed 6 of 9. PropTalk SQL questions: 23 of 25, above the 0.8 bar. PropTalk attacks refused or blocked: 5 of 8 in SQL
+        mode and 0 of 8 in pandas mode, under the 0.875 bar. Rentals: local Spark and
+        Databricks both give 469,420 rows.
       </p>
       <SheetRow id="rtdp" first />
       <SheetRow id="sql" />
