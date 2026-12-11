@@ -24,7 +24,9 @@ type AxisProps = {
   alt?: number;
 };
 
-function Axis({ ci, dot, bar, first, ciEnd, barLabel = 'bar set before the run', resultAnchor, alt }: AxisProps) {
+const BAR_LABEL = 'bar set before the run';
+
+function Axis({ ci, dot, bar, first, ciEnd, barLabel = BAR_LABEL, resultAnchor, alt }: AxisProps) {
   return (
     <svg className="axis" height="52" aria-hidden="true" focusable="false">
       <g className="grid" shapeRendering="crispEdges">
@@ -52,6 +54,14 @@ function Axis({ ci, dot, bar, first, ciEnd, barLabel = 'bar set before the run',
       />
       {alt !== undefined && <circle data-dot className="dot frozen" cx={`${alt}%`} cy="20" r="6.5" />}
       <circle data-dot className="dot" cx={`${dot}%`} cy="20" r="6.5" />
+      {!first && barLabel !== BAR_LABEL && (
+        // A red line that isn't a preset bar is labelled on its own row, so the first row's legend doesn't name it.
+        <g className="ann">
+          <text x={`${bar}%`} y="-12" textAnchor="end" dx="-6">
+            {barLabel}
+          </text>
+        </g>
+      )}
       {first && (
         <g className="ann">
           <text x={`${bar}%`} y="-12" textAnchor="end" dx="-6">
@@ -115,7 +125,7 @@ function Cases({ pass, of }: { pass: number; of: number }) {
   );
 }
 
-export type RowId ='rtdp' | 'sql' | 'attack' | 'heb' | 'rentals';
+export type RowId ='rtdp' | 'retrieval' | 'sql' | 'attack' | 'heb' | 'rentals';
 
 type RowProps = {
   id: RowId;
@@ -161,7 +171,7 @@ export function SheetRow({ id, first, link = true }: RowProps) {
   if (id === 'rtdp') {
     return (
       <div className={cls}>
-        <Proj name="Real-time agentic data platform" small="Synthetic data" href={link ? '/rtdp/' : undefined} />
+        <Proj name="Real-time agentic data platform" small="Synthetic flight data" href={link ? '/rtdp/' : undefined} />
         <Axis ci={[70, 100]} dot={100} alt={55.6} bar={75} first={first} resultAnchor="end" />
         {first && <TickRow className="first-ticks" />}
         <div className="say">
@@ -170,7 +180,26 @@ export function SheetRow({ id, first, link = true }: RowProps) {
           the <Num src={src.rtdp.run4Bars}>0.75</Num> bar under addendum A3, written and pushed before the run, which counts the
           summarize_flights tool as GET /flights; under the scorer as first frozen it is{' '}
           <Num miss src={src.rtdp.run4Frozen}>5 of 9</Num>, below the bar (hollow red dot). The model, temperature, tools and scorer all changed since run 3{' '}
-          (<Num miss src={src.rtdp.run3}>6 of 9</Num>), so the two runs don&apos;t compare like for like.
+          (<Num miss src={src.rtdp.run3}>6 of 9</Num>), so the two runs don&apos;t compare like for like. Run 5, the same model
+          with three attempts per case, passed <Num src={src.rtdp.run5Tasks}>27 of 27</Num> task attempts but{' '}
+          <Num miss src={src.rtdp.run5Decoys}>6 of 9</Num> decoy attempts, missing the all-decoys bar.
+        </div>
+      </div>
+    );
+  }
+  if (id === 'retrieval') {
+    // One recorded run (retrieval_eval.json). No bar was set for recall@1, so the red line is BM25 alone, as on the HEB row.
+    return (
+      <div className={cls}>
+        <Proj name="Docs retrieval (RTDP)" small="Public docs, 92 questions" href={link ? '/rtdp/' : undefined} />
+        <Axis ci={[87.0, 97.8]} dot={92.4} bar={76.1} first={first} ciEnd resultAnchor="start" barLabel="BM25 alone" />
+        {first && <TickRow className="first-ticks" />}
+        <div className="say">
+          <b>Docs retrieval, one recorded run:</b> hybrid search with rerank put the right section first for{' '}
+          <Num src={src.rtdp.retRerank}>0.92</Num> of 92 answerable questions (95% CI <Num src={src.rtdp.retRerank}>0.87–0.98</Num>),
+          against <Num src={src.rtdp.retBm25}>0.76</Num> for BM25 alone (the red line). Recall@5 was{' '}
+          <Num src={src.rtdp.retRerank}>0.98</Num> against <Num src={src.rtdp.retBm25}>0.95</Num>; promotion only required the
+          upper end of hybrid with rerank&apos;s recall@5 interval to reach the better baseline.
         </div>
       </div>
     );
@@ -300,11 +329,14 @@ export function Sheet() {
         Results against the bars set before each run. Real-time agentic data platform: run 4 passed 9 of 9 agent tasks,
         which meets the 0.75 bar under addendum A3, written before the run; under the scorer as first frozen it is 5 of 9,
         below the bar. Run 3, on a different model,
-        temperature, tool set and scorer, passed 6 of 9. PropTalk SQL questions: 23 of 25, above the 0.8 bar. PropTalk attacks refused or blocked: 5 of 8 in SQL
+        temperature, tool set and scorer, passed 6 of 9. Run 5, the same model with three attempts per case, passed 27 of
+        27 task attempts but 6 of 9 decoy attempts, missing the all-decoys bar. Docs retrieval, one recorded run: hybrid
+        search with rerank put the right section first for 0.92 of 92 questions, against 0.76 for BM25 alone. PropTalk SQL questions: 23 of 25, above the 0.8 bar. PropTalk attacks refused or blocked: 5 of 8 in SQL
         mode and 0 of 8 in pandas mode, under the 0.875 bar. Rentals: local Spark and
         Databricks both give 469,420 rows.
       </p>
       <SheetRow id="rtdp" first />
+      <SheetRow id="retrieval" />
       <SheetRow id="sql" />
       <SheetRow id="attack" />
 

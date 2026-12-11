@@ -49,7 +49,7 @@ function at(repo: string, sha: string) {
     path: `${file}:${from}${to ? `–${to}` : ''}`,
   });
 }
-const rtdp = at(RTDP, '6b74e9655b07c8bd34b39124019af88194367535');
+const rtdp = at(RTDP, '43e1649946e6f3e423b99fba04a495978b89c071');
 const pt = at(PROPTALK, '0e0a846984f3a6e83ca7b3078308f56a1c3abdb4');
 const rn = at(RENTALS, '0dfa663e545cb598002597db3d95565e8dc45b03');
 const heb = at(HEB, '8be5acc263322fad9001fc917707a8a4e2977617');
@@ -58,16 +58,23 @@ export type Src = { href: string; path: string };
 
 export const src = {
   rtdp: {
-    run1: rtdp('README.md', 39),
-    run2: rtdp('README.md', 40),
-    run3: rtdp('README.md', 41),
-    bar: rtdp('README.md', 271),
+    run1: rtdp('README.md', 43),
+    run2: rtdp('README.md', 44),
+    run3: rtdp('README.md', 45),
+    bar: rtdp('README.md', 374),
     run4: rtdp('results/agent_eval_run4.json', 911, 919),
-    run4Frozen: rtdp('README.md', 64),
+    run4Frozen: rtdp('README.md', 75),
     run4Decoys: rtdp('results/agent_eval_run4.json', 920, 927),
     run4Bars: rtdp('results/agent_eval_run4.json', 975, 977),
     run4Latency: rtdp('results/agent_eval_run4.json', 956, 959),
     run4Tokens: rtdp('results/agent_eval_run4.json', 961, 965),
+    run5Tasks: rtdp('results/agent_eval_run5.json', 2055, 2063),
+    run5Decoys: rtdp('results/agent_eval_run5.json', 2064, 2072),
+    run5PassK: rtdp('results/agent_eval_run5.json', 2110, 2118),
+    retRerank: rtdp('results/retrieval_eval.json', 675, 689),
+    retBm25: rtdp('results/retrieval_eval.json', 175, 189),
+    retFts5: rtdp('results/retrieval_eval.json', 11, 25),
+    retBench: rtdp('results/retrieval_bench.json', 5, 23),
   },
   proptalk: {
     setup: pt('README.md', 61),

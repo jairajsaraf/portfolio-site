@@ -23,7 +23,7 @@ export default function Home() {
           <h2>
             <a href="/rtdp/">Real-time agentic data platform</a>
           </h2>
-          <p className="src">Synthetic data in every committed result. The one recorded real run, an OpenSky ingest, is kept as counts only.</p>
+          <p className="src">Synthetic flight data in every committed result, and public docs for the retrieval eval. The one recorded real-flight run, an OpenSky ingest, is kept as counts only.</p>
           <p className="what">
             Flight data lands in an Apache Iceberg table behind a data-quality gate, a read-only FastAPI and DuckDB API
             serves it, and an LLM agent answers questions by calling that API. The agent has no tool that can write.
