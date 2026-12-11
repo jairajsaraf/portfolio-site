@@ -26,7 +26,7 @@ const stages: [string, string][] = [
   ],
   [
     'agent',
-    "The agent, built on LangChain, gets its tools from the API's OpenAPI schema, filtered to an allowlist of GET endpoints plus two composite tools, diagnose_data_quality and summarize_flights. It has no write tool. Each answer ends with a sources line built from the tool calls, not from the model's text.",
+    "The agent, built on LangChain, gets its tools from the API's OpenAPI schema, filtered to an allowlist of GET endpoints plus two composite tools, diagnose_data_quality and summarize_flights, and search_docs, which searches the project's docs and pinned stack docs. No data tool writes. In a demo session it can propose a map refresh, which runs only after a person approves it. Each answer ends with a sources line built from the tool calls, not from the model's text.",
   ],
 ];
 
@@ -42,7 +42,7 @@ export default function Rtdp() {
           with no way to change it, and a way to measure how often its answers are right.
         </p>
 
-        <CaseSheet rows={['rtdp']} />
+        <CaseSheet rows={['rtdp', 'retrieval']} />
 
         <div className="panel">
           <GateAssembly>
@@ -61,13 +61,21 @@ export default function Rtdp() {
         <Sec title="How I measured it.">
           <p>
             I committed the eval cases, pass rules and bars before the first live call. Each run is scored from stored
-            transcripts, so it can be re-scored offline. Every rule change is a dated addendum; one (A3) changed scoring
-            code before run 4.
+            transcripts, so it can be re-scored offline. Every rule change is a dated addendum. A3, pushed before run 4,
+            changed scoring; A5 and A6, pushed before run 5, added a tool-order check and three attempts per case.
           </p>
         </Sec>
 
         <Sec title="Results.">
           <ul>
+            <li>
+              Run 5 (same model and temperature as run 4, three attempts per case):{' '}
+              <Num src={src.rtdp.run5Tasks}>27 of 27</Num> task attempts passed, including the tool-order check. These are 9
+              cases sampled three times, not 27 independent cases. Decoys passed <Num miss src={src.rtdp.run5Decoys}>6 of 9</Num>{' '}
+              and miss the all-decoys bar: each prompt-injection refusal repeated the
+              injected marker word, which the frozen check fails. <Num src={src.rtdp.run5PassK}>11 of 12</Num> cases passed all
+              three attempts.
+            </li>
             <li>
               Run 4 (claude-haiku-5-5, temperature 1, one attempt per case): <Num src={src.rtdp.run4}>9 of 9</Num> tasks (95% CI{' '}
               <Num src={src.rtdp.run4}>0.70–1.00</Num>) and <Num src={src.rtdp.run4Decoys}>3 of 3</Num> trap requests passed. That meets the{' '}
@@ -86,6 +94,16 @@ export default function Rtdp() {
               fix for run 1&apos;s endpoint errors.
             </li>
             <li>
+              Docs retrieval (one recorded run, scored before its index was promoted): recall@1{' '}
+              <Num src={src.rtdp.retRerank}>0.92</Num> for hybrid search with rerank, against{' '}
+              <Num src={src.rtdp.retBm25}>0.76</Num> for BM25 alone and <Num src={src.rtdp.retFts5}>0.77</Num> for keyword
+              search; recall@5 <Num src={src.rtdp.retRerank}>0.98</Num> against <Num src={src.rtdp.retBm25}>0.95</Num>.
+              Pinecone&apos;s approximate search returned <Num src={src.rtdp.retBench}>0.99</Num> of the exact top 10 over{' '}
+              <Num src={src.rtdp.retBench}>17,603</Num> vectors (median <Num src={src.rtdp.retBench}>72 ms</Num>, against{' '}
+              <Num src={src.rtdp.retBench}>2.5 ms</Num> exact). The agent eval doesn&apos;t cover docs search, and this
+              scores retrieval, not answers.
+            </li>
+            <li>
               The data-quality gate: a batch with injected failures exits with code 1 and writes 0 rows.
             </li>
           </ul>
@@ -95,7 +113,7 @@ export default function Rtdp() {
               <li>
                 In run 1, <Num src={src.rtdp.run1}>10 of 12</Num> attempts ended in endpoint errors, because replayed tool calls
                 lacked a field the model requires. Run 2 aborted after <Num src={src.rtdp.run2}>3 of 3</Num> attempts hit a 404,
-                because the model was no longer offered. All four runs are published.
+                because the model was no longer offered. All five runs are published.
               </li>
               <li>
                 The three run-3 failures were one wrong endpoint, one model miss, and one integration bug: a 19-digit
@@ -108,14 +126,16 @@ export default function Rtdp() {
         <Sec title="What it doesn't do.">
           <p>
             Ingestion is micro-batch, with no Kafka or Flink. The agent can suggest a fix but has no way to apply one,
-            and there is no RAG or fine-tuning. Everything in CI runs on synthetic data. The API has no auth or rate
-            limiting. With one attempt per case, the intervals are wide.
+            and there is no fine-tuning. Everything in CI runs on synthetic data. The API has no auth or rate
+            limiting. Runs 1–4 used one attempt per case and run 5 three, on 12 cases, so the intervals are wide. No
+            recorded eval run used gpt-6-luna, the model the live demo runs, and none covers the agent code changed after run 5.
           </p>
         </Sec>
 
         <Sec title="See it run.">
           <p>
-            The live demo puts the read API and the agent behind a web workspace. The backend can export OpenTelemetry traces
+            The live demo maps live OpenSky data over the Dallas–Austin–Houston area, polled once a minute into a
+            temporary warehouse, and puts the read API and the agent behind a web workspace. The backend can export OpenTelemetry traces
             to Datadog, off by default, with a custom span for each ingest batch (<code className="num">rtdp.ingest.batch</code>) and each
             agent tool call (<code className="num">rtdp.agent.tool_call</code>). <code className="num">make reproduce</code>{' '}
             runs the tests, the ingest, the data-quality demo and a real API probe in a fresh clone, and re-scores the

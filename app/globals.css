@@ -971,7 +971,8 @@ html:not(.js) .controls {
   .row.first {
     padding-top: 30px;
   }
-  .row.first .axis {
+  .row.first .axis,
+  .axis.labeled {
     margin-top: 16px;
   }
   .tickrow.first-ticks {
