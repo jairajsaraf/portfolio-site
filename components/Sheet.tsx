@@ -28,7 +28,7 @@ const BAR_LABEL = 'bar set before the run';
 
 function Axis({ ci, dot, bar, first, ciEnd, barLabel = BAR_LABEL, resultAnchor, alt }: AxisProps) {
   return (
-    <svg className="axis" height="52" aria-hidden="true" focusable="false">
+    <svg className={!first && barLabel !== BAR_LABEL ? 'axis labeled' : 'axis'} height="52" aria-hidden="true" focusable="false">
       <g className="grid" shapeRendering="crispEdges">
         {GRID.map((g) => (
           <line key={g} x1={`${g}%`} x2={`${g}%`} y1="0" y2="40" />
